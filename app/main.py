@@ -2,9 +2,12 @@ import sys
 
 
 def main():
-    command = input("$ ")
-    print(f"{command}: command not found")
-    main()
+    while True:
+        sys.stdout.write("$ ")
+        command = input()
+        if command == "exit":
+            break
+        sys.stdout.write(f"{command}: not found\n")
 
 
 if __name__ == "__main__":
