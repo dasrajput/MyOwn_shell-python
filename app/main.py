@@ -1,37 +1,36 @@
 import sys
-from typing import TYPE_CHECKING
+import shutil
 
-if TYPE_CHECKING:
-    from collections.abc import Callable
-
-BUILTINS: dict[str, Callable[[str], None]] = {
-    "exit": lambda _: sys.exit(0),
-    "echo": print,
-    "type": lambda cmd: print(
-        f"{cmd} is a shell builtin" if cmd in BUILTINS else f"{cmd}: not found"
-    ),
-}
+builtins: list = ["echo", "exit", "type"]
 
 
-def parse_args(shell_input: str) -> tuple[str, str]:
-    shell_input_list = shell_input.split()
-    command = shell_input_list[0]
-    args = " ".join(shell_input_list[1:])
-
-    return command, args
-
-
-def main() -> None:
+def main():
     while True:
-        sys.stdout.write("$ ")
-        command = input()
+        prompt: str = "$ "
+        sys.stdout.write(prompt)
+        command: str = input().strip()
+        command: dict = {
+            "base": command.split(" ")[0],
+            "arguments": command.split(" ")[1:],
+        }
 
-        cmd, args = parse_args(command)
+        match command["base"]:
+            case "exit":
+                exit()
+            case "echo":
+                print(" ".join(command["arguments"]))
+            case "type":
+                if command["arguments"][0] in builtins:
+                    print(f"{command['arguments'][0]} is a shell builtin")
+                elif path := shutil.which(command["arguments"][0]):
+                    print(f"{command['arguments'][0]} is {path}")
+                else:
+                    print(f"{command['arguments'][0]}: not found")
 
-        try:
-            BUILTINS[cmd](args)
-        except KeyError:
-            print(f"{cmd}: command not found")
+            case "":
+                pass
+            case _:
+                print(f"{command['base']}: command not found")
 
 
 if __name__ == "__main__":
