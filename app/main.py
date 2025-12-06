@@ -1,32 +1,18 @@
 import sys
-import os
-
-
-def raise_system_exit(exit_code):
-    raise SystemExit(exit_code)
-
-
-commands = {
-    "exit": lambda exit_code: os._exit(int(exit_code)),
-    "echo": lambda *args: print(" ".join(args)),
-}
 
 
 def main():
+    # TODO: Uncomment the code below to pass the first stage
     while True:
         sys.stdout.write("$ ")
-        sys.stdout.flush()
-
-        # Wait for user input
-        command_with_args = input().split()
-
-        command = command_with_args[0]
-
-        if not command in commands:
+        command = input()
+        if command.lower() == "exit":
+            break
+        elif command[0:4] == "echo":
+            print(command[5 : len(command)])
+        else:
             print(f"{command}: command not found")
-            continue
-
-        commands[command](*command_with_args[1:])
+    pass
 
 
 if __name__ == "__main__":
